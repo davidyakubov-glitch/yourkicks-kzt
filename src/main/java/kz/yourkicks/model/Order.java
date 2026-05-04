@@ -12,20 +12,23 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class CustomerOrder {
+@Table(name = "orders")
+public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
-    private AppUser user;
+    private User user;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -37,6 +40,7 @@ public class CustomerOrder {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @NotBlank
     @Column(nullable = false)
     private String deliveryAddress;
 
@@ -51,11 +55,11 @@ public class CustomerOrder {
         this.id = id;
     }
 
-    public AppUser getUser() {
+    public User getUser() {
         return user;
     }
 
-    public void setUser(AppUser user) {
+    public void setUser(User user) {
         this.user = user;
     }
 

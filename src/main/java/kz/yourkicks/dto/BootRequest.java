@@ -2,29 +2,28 @@ package kz.yourkicks.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
-import java.util.Set;
 
-public class SneakerRequest {
+public class BootRequest {
     @NotBlank
     private String name;
+    @NotBlank
+    private String brand;
     private String description;
     @NotNull
     @Positive
     private BigDecimal price;
     @NotNull
+    @Positive
+    private Double size;
+    @NotNull
     @Min(0)
     private Integer stockQuantity;
     private String imageUrl;
     @NotNull
-    private Long brandId;
-    @NotNull
-    private Long categoryId;
-    @NotEmpty
-    private Set<Long> sizeIds;
+    private Long shopId;
 
     public String getName() {
         return name;
@@ -32,6 +31,14 @@ public class SneakerRequest {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
     }
 
     public String getDescription() {
@@ -50,6 +57,14 @@ public class SneakerRequest {
         this.price = price;
     }
 
+    public Double getSize() {
+        return size;
+    }
+
+    public void setSize(Double size) {
+        this.size = size;
+    }
+
     public Integer getStockQuantity() {
         return stockQuantity;
     }
@@ -66,27 +81,11 @@ public class SneakerRequest {
         this.imageUrl = imageUrl;
     }
 
-    public Long getBrandId() {
-        return brandId;
+    public Long getShopId() {
+        return shopId;
     }
 
-    public void setBrandId(Long brandId) {
-        this.brandId = brandId;
-    }
-
-    public Long getCategoryId() {
-        return categoryId;
-    }
-
-    public void setCategoryId(Long categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public Set<Long> getSizeIds() {
-        return sizeIds;
-    }
-
-    public void setSizeIds(Set<Long> sizeIds) {
-        this.sizeIds = sizeIds;
+    public void setShopId(Long shopId) {
+        this.shopId = shopId;
     }
 }

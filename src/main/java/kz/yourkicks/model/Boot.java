@@ -7,19 +7,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 @Entity
-public class Sneaker {
+@Table(name = "boots")
+public class Boot {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,6 +25,10 @@ public class Sneaker {
     @NotBlank
     @Column(nullable = false)
     private String name;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String brand;
 
     @Column(length = 1000)
     private String description;
@@ -36,6 +38,11 @@ public class Sneaker {
     @Column(nullable = false)
     private BigDecimal price;
 
+    @NotNull
+    @Positive
+    @Column(nullable = false)
+    private Double size;
+
     @Min(0)
     @Column(nullable = false)
     private Integer stockQuantity;
@@ -43,20 +50,8 @@ public class Sneaker {
     private String imageUrl;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "brand_id", nullable = false)
-    private Brand brand;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
-
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "sneaker_sizes",
-            joinColumns = @JoinColumn(name = "sneaker_id"),
-            inverseJoinColumns = @JoinColumn(name = "size_id")
-    )
-    private Set<SizeOption> sizes = new LinkedHashSet<>();
+    @JoinColumn(name = "shop_id", nullable = false)
+    private Shop shop;
 
     public Long getId() {
         return id;
@@ -72,6 +67,14 @@ public class Sneaker {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
     }
 
     public String getDescription() {
@@ -90,6 +93,14 @@ public class Sneaker {
         this.price = price;
     }
 
+    public Double getSize() {
+        return size;
+    }
+
+    public void setSize(Double size) {
+        this.size = size;
+    }
+
     public Integer getStockQuantity() {
         return stockQuantity;
     }
@@ -106,27 +117,11 @@ public class Sneaker {
         this.imageUrl = imageUrl;
     }
 
-    public Brand getBrand() {
-        return brand;
+    public Shop getShop() {
+        return shop;
     }
 
-    public void setBrand(Brand brand) {
-        this.brand = brand;
-    }
-
-    public Category getCategory() {
-        return category;
-    }
-
-    public void setCategory(Category category) {
-        this.category = category;
-    }
-
-    public Set<SizeOption> getSizes() {
-        return sizes;
-    }
-
-    public void setSizes(Set<SizeOption> sizes) {
-        this.sizes = sizes;
+    public void setShop(Shop shop) {
+        this.shop = shop;
     }
 }

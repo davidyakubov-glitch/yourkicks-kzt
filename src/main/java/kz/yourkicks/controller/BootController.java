@@ -3,9 +3,9 @@ package kz.yourkicks.controller;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
-import kz.yourkicks.dto.SneakerRequest;
-import kz.yourkicks.model.Sneaker;
-import kz.yourkicks.service.SneakerService;
+import kz.yourkicks.dto.BootRequest;
+import kz.yourkicks.model.Boot;
+import kz.yourkicks.service.BootService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,44 +19,44 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/sneakers")
-public class SneakerController {
-    private final SneakerService sneakerService;
+@RequestMapping("/api/boots")
+public class BootController {
+    private final BootService bootService;
 
-    public SneakerController(SneakerService sneakerService) {
-        this.sneakerService = sneakerService;
+    public BootController(BootService bootService) {
+        this.bootService = bootService;
     }
 
     @GetMapping
-    public List<Sneaker> search(
-            @RequestParam(required = false) Long brandId,
-            @RequestParam(required = false) Long categoryId,
+    public List<Boot> search(
+            @RequestParam(required = false) Long shopId,
+            @RequestParam(required = false) String brand,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String search
     ) {
-        return sneakerService.search(brandId, categoryId, minPrice, maxPrice, search);
+        return bootService.search(shopId, brand, minPrice, maxPrice, search);
     }
 
     @GetMapping("/{id}")
-    public Sneaker findById(@PathVariable Long id) {
-        return sneakerService.findById(id);
+    public Boot findById(@PathVariable Long id) {
+        return bootService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Sneaker create(@Valid @RequestBody SneakerRequest request) {
-        return sneakerService.create(request);
+    public Boot create(@Valid @RequestBody BootRequest request) {
+        return bootService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Sneaker update(@PathVariable Long id, @Valid @RequestBody SneakerRequest request) {
-        return sneakerService.update(id, request);
+    public Boot update(@PathVariable Long id, @Valid @RequestBody BootRequest request) {
+        return bootService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        sneakerService.delete(id);
+        bootService.delete(id);
     }
 }

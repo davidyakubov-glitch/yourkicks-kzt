@@ -3,87 +3,77 @@ package kz.yourkicks.service;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
-import kz.yourkicks.dto.CheckoutRequest;
+import kz.yourkicks.dto.OrderItemRequest;
+import kz.yourkicks.dto.OrderRequest;
 import kz.yourkicks.dto.OrderStatusUpdateRequest;
 import kz.yourkicks.exception.ResourceNotFoundException;
-import kz.yourkicks.model.Cart;
-import kz.yourkicks.model.CartItem;
-import kz.yourkicks.model.CustomerOrder;
+import kz.yourkicks.model.Boot;
+import kz.yourkicks.model.Order;
 import kz.yourkicks.model.OrderItem;
-import kz.yourkicks.model.Sneaker;
-import kz.yourkicks.repository.CustomerOrderRepository;
+import kz.yourkicks.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService {
-    private final CustomerOrderRepository customerOrderRepository;
-    private final CartService cartService;
-    private final SneakerService sneakerService;
+    private final OrderRepository orderRepository;
     private final UserService userService;
+    private final BootService bootService;
 
-    public OrderService(
-            CustomerOrderRepository customerOrderRepository,
-            CartService cartService,
-            SneakerService sneakerService,
-            UserService userService
-    ) {
-        this.customerOrderRepository = customerOrderRepository;
-        this.cartService = cartService;
-        this.sneakerService = sneakerService;
+    public OrderService(OrderRepository orderRepository, UserService userService, BootService bootService) {
+        this.orderRepository = orderRepository;
         this.userService = userService;
+        this.bootService = bootService;
     }
 
-    public List<CustomerOrder> findAll() {
-        return customerOrderRepository.findAll();
+    public List<Order> findAll() {
+        return orderRepository.findAll();
     }
 
-    public List<CustomerOrder> findByUser(Long userId) {
-        return customerOrderRepository.findByUserId(userId);
+    public List<Order> findByUser(Long userId) {
+        return orderRepository.findByUserId(userId);
     }
 
-    public CustomerOrder findById(Long id) {
-        return customerOrderRepository.findById(id)
+    public Order findById(Long id) {
+        return orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
     }
 
     @Transactional
-    public CustomerOrder checkout(Long userId, CheckoutRequest request) {
-        Cart cart = cartService.getOrCreateCart(userId);
-        if (cart.getItems().isEmpty()) {
-            throw new IllegalStateException("Cart is empty");
-        }
-
-        CustomerOrder order = new CustomerOrder();
-        order.setUser(userService.findById(userId));
+    public Order create(OrderRequest request) {
+        Order order = new Order();
+        order.setUser(userService.findById(request.getUserId()));
         order.setDeliveryAddress(request.getDeliveryAddress());
 
         BigDecimal total = BigDecimal.ZERO;
-        for (CartItem cartItem : cart.getItems()) {
-            Sneaker sneaker = cartItem.getSneaker();
-            if (sneaker.getStockQuantity() < cartItem.getQuantity()) {
-                throw new IllegalStateException("Not enough stock for sneaker: " + sneaker.getName());
+        for (OrderItemRequest itemRequest : request.getItems()) {
+            Boot boot = bootService.findById(itemRequest.getBootId());
+            if (boot.getStockQuantity() < itemRequest.getQuantity()) {
+                throw new IllegalStateException("Not enough stock for boot: " + boot.getName());
             }
-            sneaker.setStockQuantity(sneaker.getStockQuantity() - cartItem.getQuantity());
-            sneakerService.save(sneaker);
 
-            OrderItem orderItem = new OrderItem();
-            orderItem.setOrder(order);
-            orderItem.setSneaker(sneaker);
-            orderItem.setQuantity(cartItem.getQuantity());
-            orderItem.setUnitPrice(sneaker.getPrice());
-            order.getItems().add(orderItem);
+            boot.setStockQuantity(boot.getStockQuantity() - itemRequest.getQuantity());
+            bootService.save(boot);
 
-            total = total.add(sneaker.getPrice().multiply(BigDecimal.valueOf(cartItem.getQuantity())));
+            OrderItem item = new OrderItem();
+            item.setOrder(order);
+            item.setBoot(boot);
+            item.setQuantity(itemRequest.getQuantity());
+            item.setUnitPrice(boot.getPrice());
+            order.getItems().add(item);
+            total = total.add(boot.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity())));
         }
+
         order.setTotalPrice(total);
-        CustomerOrder savedOrder = customerOrderRepository.save(order);
-        cartService.clear(userId);
-        return savedOrder;
+        return orderRepository.save(order);
     }
 
-    public CustomerOrder updateStatus(Long id, OrderStatusUpdateRequest request) {
-        CustomerOrder order = findById(id);
+    public Order updateStatus(Long id, OrderStatusUpdateRequest request) {
+        Order order = findById(id);
         order.setStatus(request.getStatus());
-        return customerOrderRepository.save(order);
+        return orderRepository.save(order);
+    }
+
+    public void delete(Long id) {
+        orderRepository.delete(findById(id));
     }
 }

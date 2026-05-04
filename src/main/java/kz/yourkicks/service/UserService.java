@@ -3,44 +3,44 @@ package kz.yourkicks.service;
 import java.util.List;
 import kz.yourkicks.dto.UserRequest;
 import kz.yourkicks.exception.ResourceNotFoundException;
-import kz.yourkicks.model.AppUser;
-import kz.yourkicks.repository.AppUserRepository;
+import kz.yourkicks.model.User;
+import kz.yourkicks.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserService {
-    private final AppUserRepository appUserRepository;
+    private final UserRepository userRepository;
 
-    public UserService(AppUserRepository appUserRepository) {
-        this.appUserRepository = appUserRepository;
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    public List<AppUser> findAll() {
-        return appUserRepository.findAll();
+    public List<User> findAll() {
+        return userRepository.findAll();
     }
 
-    public AppUser findById(Long id) {
-        return appUserRepository.findById(id)
+    public User findById(Long id) {
+        return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + id));
     }
 
-    public AppUser create(UserRequest request) {
-        AppUser user = new AppUser();
+    public User create(UserRequest request) {
+        User user = new User();
         apply(request, user);
-        return appUserRepository.save(user);
+        return userRepository.save(user);
     }
 
-    public AppUser update(Long id, UserRequest request) {
-        AppUser user = findById(id);
+    public User update(Long id, UserRequest request) {
+        User user = findById(id);
         apply(request, user);
-        return appUserRepository.save(user);
+        return userRepository.save(user);
     }
 
     public void delete(Long id) {
-        appUserRepository.delete(findById(id));
+        userRepository.delete(findById(id));
     }
 
-    private void apply(UserRequest request, AppUser user) {
+    private void apply(UserRequest request, User user) {
         user.setFullName(request.getFullName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());

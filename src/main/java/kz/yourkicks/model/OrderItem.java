@@ -9,9 +9,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
 import java.math.BigDecimal;
 
 @Entity
+@Table(name = "order_items")
 public class OrderItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,12 +23,13 @@ public class OrderItem {
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
-    private CustomerOrder order;
+    private Order order;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "sneaker_id", nullable = false)
-    private Sneaker sneaker;
+    @JoinColumn(name = "boot_id", nullable = false)
+    private Boot boot;
 
+    @Min(1)
     @Column(nullable = false)
     private Integer quantity;
 
@@ -40,20 +44,20 @@ public class OrderItem {
         this.id = id;
     }
 
-    public CustomerOrder getOrder() {
+    public Order getOrder() {
         return order;
     }
 
-    public void setOrder(CustomerOrder order) {
+    public void setOrder(Order order) {
         this.order = order;
     }
 
-    public Sneaker getSneaker() {
-        return sneaker;
+    public Boot getBoot() {
+        return boot;
     }
 
-    public void setSneaker(Sneaker sneaker) {
-        this.sneaker = sneaker;
+    public void setBoot(Boot boot) {
+        this.boot = boot;
     }
 
     public Integer getQuantity() {

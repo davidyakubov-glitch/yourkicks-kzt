@@ -2,33 +2,32 @@
 
 ```mermaid
 classDiagram
-    class Brand {
+    class Country {
         Long id
         String name
-        String country
+        String code
     }
 
-    class Category {
+    class Shop {
         Long id
         String name
-        String description
+        String city
+        String address
+        String phone
     }
 
-    class SizeOption {
-        Long id
-        Double value
-    }
-
-    class Sneaker {
+    class Boot {
         Long id
         String name
+        String brand
         String description
         BigDecimal price
+        Double size
         Integer stockQuantity
         String imageUrl
     }
 
-    class AppUser {
+    class User {
         Long id
         String fullName
         String email
@@ -36,16 +35,7 @@ classDiagram
         UserRole role
     }
 
-    class Cart {
-        Long id
-    }
-
-    class CartItem {
-        Long id
-        Integer quantity
-    }
-
-    class CustomerOrder {
+    class Order {
         Long id
         OrderStatus status
         BigDecimal totalPrice
@@ -59,13 +49,9 @@ classDiagram
         BigDecimal unitPrice
     }
 
-    Brand "1" --> "*" Sneaker
-    Category "1" --> "*" Sneaker
-    Sneaker "*" --> "*" SizeOption
-    AppUser "1" --> "1" Cart
-    Cart "1" --> "*" CartItem
-    CartItem "*" --> "1" Sneaker
-    AppUser "1" --> "*" CustomerOrder
-    CustomerOrder "1" --> "*" OrderItem
-    OrderItem "*" --> "1" Sneaker
+    Country "1" --> "*" Shop
+    Shop "1" --> "*" Boot
+    User "1" --> "*" Order
+    Order "1" --> "*" OrderItem
+    Boot "1" --> "*" OrderItem
 ```

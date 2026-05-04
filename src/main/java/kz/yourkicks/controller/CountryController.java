@@ -2,8 +2,8 @@ package kz.yourkicks.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
-import kz.yourkicks.model.Brand;
-import kz.yourkicks.service.BrandService;
+import kz.yourkicks.model.Country;
+import kz.yourkicks.service.CountryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,38 +16,38 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/brands")
-public class BrandController {
-    private final BrandService brandService;
+@RequestMapping("/api/countries")
+public class CountryController {
+    private final CountryService countryService;
 
-    public BrandController(BrandService brandService) {
-        this.brandService = brandService;
+    public CountryController(CountryService countryService) {
+        this.countryService = countryService;
     }
 
     @GetMapping
-    public List<Brand> findAll() {
-        return brandService.findAll();
+    public List<Country> findAll() {
+        return countryService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Brand findById(@PathVariable Long id) {
-        return brandService.findById(id);
+    public Country findById(@PathVariable Long id) {
+        return countryService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Brand create(@Valid @RequestBody Brand brand) {
-        return brandService.create(brand);
+    public Country create(@Valid @RequestBody Country country) {
+        return countryService.create(country);
     }
 
     @PutMapping("/{id}")
-    public Brand update(@PathVariable Long id, @Valid @RequestBody Brand brand) {
-        return brandService.update(id, brand);
+    public Country update(@PathVariable Long id, @Valid @RequestBody Country country) {
+        return countryService.update(id, country);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        brandService.delete(id);
+        countryService.delete(id);
     }
 }

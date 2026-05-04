@@ -8,26 +8,28 @@ flowchart TD
     Repository --> Database[(H2 Database)]
 
     subgraph Controllers
-        SneakerController
-        BrandController
-        CategoryController
-        SizeController
+        BootController
+        ShopController
+        CountryController
         UserController
-        CartController
         OrderController
     end
 
     subgraph Services
-        SneakerService
-        BrandService
-        CategoryService
-        SizeOptionService
+        BootService
+        ShopService
+        CountryService
         UserService
-        CartService
         OrderService
+    end
+
+    subgraph Repositories
+        BootRepository
+        ShopRepository
+        CountryRepository
+        UserRepository
+        OrderRepository
     end
 ```
 
-## Explanation
-
-The client sends HTTP requests to REST controllers. Controllers validate input and call services. Services contain business logic, for example checking stock quantity before checkout. Repositories communicate with the database using Spring Data JPA.
+The client sends HTTP requests to controllers. Controllers validate request DTOs and call services. Services contain business logic, for example checking boot stock before creating an order. Repositories use Spring Data JPA to work with database tables.

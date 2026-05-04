@@ -3,18 +3,18 @@ package kz.yourkicks.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-public class AddToCartRequest {
+public class OrderItemRequest {
     @NotNull
-    private Long sneakerId;
+    private Long bootId;
     @Min(1)
     private Integer quantity = 1;
 
-    public Long getSneakerId() {
-        return sneakerId;
+    public Long getBootId() {
+        return bootId;
     }
 
-    public void setSneakerId(Long sneakerId) {
-        this.sneakerId = sneakerId;
+    public void setBootId(Long bootId) {
+        this.bootId = bootId;
     }
 
     public Integer getQuantity() {

@@ -1,6 +1,30 @@
 # YOURKICKS.KZT
 
-YOURKICKS.KZT is a Java Spring Boot final project for a sneaker store. The application provides a REST API for catalog management, users, carts, and orders.
+YOURKICKS.KZT is a Java Spring Boot final project for a sneaker and boot shop. The project is built around the required entities: `Boot`, `Shop`, `Country`, `User`, and `Order`.
+
+## Required Entities
+
+- `Boot` - product in the store.
+- `Shop` - physical or online shop branch.
+- `Country` - country where shops are located.
+- `User` - customer or admin.
+- `Order` - order created by a user.
+- `OrderItem` - boots inside an order with quantity and fixed unit price.
+
+## Required Relationships
+
+```text
+User 1 -> many Orders
+Country 1 -> many Shops
+Order 1 -> many OrderItems
+Boot 1 -> many OrderItems
+Shop 1 -> many Boots
+```
+
+The most important required links are implemented directly in the database:
+
+- `orders.user_id` references `users.id`
+- `shops.country_id` references `countries.id`
 
 ## Tech Stack
 
@@ -8,60 +32,30 @@ YOURKICKS.KZT is a Java Spring Boot final project for a sneaker store. The appli
 - Spring Boot 3
 - Spring Web
 - Spring Data JPA
-- H2 in-memory database
-- Bean Validation
+- H2 database
 - Swagger UI / OpenAPI
 - Maven
 
-## Features
-
-- CRUD for sneakers
-- CRUD for brands
-- CRUD for categories
-- CRUD for sizes
-- CRUD for users
-- Product search and filtering by brand, category, price, and name
-- User cart
-- Add/remove/clear cart items
-- Checkout cart into order
-- Order status update
-- H2 database console
-- Swagger API documentation
-
 ## Architecture
 
-The project follows the required layered architecture:
-
 ```text
-Client / Postman / Swagger
-        |
-        v
-REST Controller
-        |
-        v
-Service
-        |
-        v
-Repository
-        |
-        v
-Database
+Controller -> Service -> Repository -> Database
 ```
 
-Main packages:
+Packages:
 
 ```text
 kz.yourkicks
-  config       - Swagger and seed data
-  controller   - REST endpoints
-  dto          - request objects
-  exception    - API error handling
-  model        - JPA entities
-  repository   - Spring Data JPA repositories
-  service      - business logic
+  config
+  controller
+  dto
+  exception
+  model
+  repository
+  service
 ```
 
-## How To Run
+## Run
 
 Install JDK 17 and Maven, then run:
 
@@ -69,13 +63,7 @@ Install JDK 17 and Maven, then run:
 mvn spring-boot:run
 ```
 
-Application URL:
-
-```text
-http://localhost:8080
-```
-
-Swagger UI:
+Swagger:
 
 ```text
 http://localhost:8080/swagger-ui.html
@@ -87,7 +75,7 @@ H2 console:
 http://localhost:8080/h2-console
 ```
 
-H2 connection:
+H2 settings:
 
 ```text
 JDBC URL: jdbc:h2:mem:yourkicks
@@ -95,78 +83,92 @@ User: sa
 Password:
 ```
 
-## Main API Endpoints
+## API Endpoints
 
 ```text
-GET    /api/sneakers
-GET    /api/sneakers/{id}
-POST   /api/sneakers
-PUT    /api/sneakers/{id}
-DELETE /api/sneakers/{id}
+GET    /api/boots
+GET    /api/boots/{id}
+POST   /api/boots
+PUT    /api/boots/{id}
+DELETE /api/boots/{id}
 
-GET    /api/brands
-POST   /api/brands
-PUT    /api/brands/{id}
-DELETE /api/brands/{id}
+GET    /api/shops
+GET    /api/shops?countryId=1
+GET    /api/shops/{id}
+POST   /api/shops
+PUT    /api/shops/{id}
+DELETE /api/shops/{id}
 
-GET    /api/categories
-POST   /api/categories
-PUT    /api/categories/{id}
-DELETE /api/categories/{id}
-
-GET    /api/sizes
-POST   /api/sizes
-PUT    /api/sizes/{id}
-DELETE /api/sizes/{id}
+GET    /api/countries
+GET    /api/countries/{id}
+POST   /api/countries
+PUT    /api/countries/{id}
+DELETE /api/countries/{id}
 
 GET    /api/users
+GET    /api/users/{id}
 POST   /api/users
 PUT    /api/users/{id}
 DELETE /api/users/{id}
 
-GET    /api/users/{userId}/cart
-POST   /api/users/{userId}/cart/items
-DELETE /api/users/{userId}/cart/items/{itemId}
-DELETE /api/users/{userId}/cart
-
 GET    /api/orders
+GET    /api/orders?userId=1
 GET    /api/orders/{id}
-GET    /api/users/{userId}/orders
-POST   /api/users/{userId}/orders/checkout
+POST   /api/orders
 PATCH  /api/orders/{id}/status
+DELETE /api/orders/{id}
 ```
 
 ## Example Requests
 
-Create sneaker:
+Create country:
 
 ```json
 {
-  "name": "Air Jordan 1 Low",
-  "description": "Classic low-top sneaker",
-  "price": 69990,
-  "stockQuantity": 15,
-  "imageUrl": "https://example.com/jordan.jpg",
-  "brandId": 1,
-  "categoryId": 1,
-  "sizeIds": [1, 2, 3]
+  "name": "Kazakhstan",
+  "code": "KZ"
 }
 ```
 
-Add to cart:
+Create shop:
 
 ```json
 {
-  "sneakerId": 1,
-  "quantity": 2
+  "name": "YOURKICKS Astana",
+  "city": "Astana",
+  "address": "Mangilik El 55",
+  "phone": "+77000000010",
+  "countryId": 1
 }
 ```
 
-Checkout:
+Create boot:
 
 ```json
 {
-  "deliveryAddress": "Astana, Mangilik El 55"
+  "name": "Air Max Pulse",
+  "brand": "Nike",
+  "description": "City sneaker with soft cushioning",
+  "price": 64990,
+  "size": 42,
+  "stockQuantity": 18,
+  "imageUrl": "https://example.com/air-max.jpg",
+  "shopId": 1
+}
+```
+
+Create order:
+
+```json
+{
+  "userId": 2,
+  "deliveryAddress": "Astana, Mangilik El 55",
+  "items": [
+    {
+      "bootId": 1,
+      "quantity": 1
+    }
+  ]
 }
 ```
 
@@ -178,14 +180,13 @@ Update order status:
 }
 ```
 
-## Defense Notes
+## Defense Checklist
 
-During the defense, show:
-
-- Swagger UI with working endpoints
-- H2 database tables and relationships
-- CRUD operations for sneakers
-- Cart flow: add item, view cart, checkout
-- Order status update
-- Diagrams from the `docs` folder
-- GitHub repository with commits from each participant
+- Show UML diagram from `docs/uml.md`.
+- Show database schema from `docs/erd.md`.
+- Explain `Controller -> Service -> Repository`.
+- Show `users` table connected with `orders`.
+- Show `countries` table connected with `shops`.
+- Demonstrate CRUD for `Boot`, `Shop`, `Country`, `User`.
+- Demonstrate creating an `Order` for a `User`.
+- Show GitHub repository and participant commits.

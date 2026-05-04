@@ -3,7 +3,7 @@ package kz.yourkicks.controller;
 import jakarta.validation.Valid;
 import java.util.List;
 import kz.yourkicks.dto.UserRequest;
-import kz.yourkicks.model.AppUser;
+import kz.yourkicks.model.User;
 import kz.yourkicks.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,23 +26,23 @@ public class UserController {
     }
 
     @GetMapping
-    public List<AppUser> findAll() {
+    public List<User> findAll() {
         return userService.findAll();
     }
 
     @GetMapping("/{id}")
-    public AppUser findById(@PathVariable Long id) {
+    public User findById(@PathVariable Long id) {
         return userService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AppUser create(@Valid @RequestBody UserRequest request) {
+    public User create(@Valid @RequestBody UserRequest request) {
         return userService.create(request);
     }
 
     @PutMapping("/{id}")
-    public AppUser update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
+    public User update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
         return userService.update(id, request);
     }
 
