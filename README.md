@@ -25,6 +25,7 @@ The most important required links are implemented directly in the database:
 
 - `orders.user_id` references `users.id`
 - `shops.country_id` references `countries.id`
+- A boot cannot be ordered by another user if the same `bootId` already exists in another non-cancelled order.
 
 ## Tech Stack
 

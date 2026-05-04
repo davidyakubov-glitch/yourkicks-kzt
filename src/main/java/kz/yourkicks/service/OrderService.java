@@ -47,6 +47,9 @@ public class OrderService {
         BigDecimal total = BigDecimal.ZERO;
         for (OrderItemRequest itemRequest : request.getItems()) {
             Boot boot = bootService.findById(itemRequest.getBootId());
+            if (orderRepository.existsActiveOrderForBootByAnotherUser(boot.getId(), request.getUserId())) {
+                throw new IllegalStateException("Boot already ordered by another user: " + boot.getId());
+            }
             if (boot.getStockQuantity() < itemRequest.getQuantity()) {
                 throw new IllegalStateException("Not enough stock for boot: " + boot.getName());
             }
