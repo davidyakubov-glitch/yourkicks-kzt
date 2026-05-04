@@ -217,6 +217,10 @@ h2 {
     gap: 10px;
 }
 
+.compact-select {
+    max-width: 360px;
+}
+
 input,
 select {
     width: 100%;
@@ -280,7 +284,13 @@ select {
 
 .split {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -291,6 +301,12 @@ select {
 form {
     display: grid;
     gap: 14px;
+}
+
+.form-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
 }
 
 label {
@@ -345,7 +361,8 @@ label {
 
     .hero,
     .split,
-    .grid {
+    .grid,
+    .admin-grid {
         grid-template-columns: 1fr;
     }
 
@@ -358,5 +375,9 @@ label {
     .filters {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .form-actions {
+        grid-template-columns: 1fr;
     }
 }

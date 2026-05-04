@@ -14,6 +14,15 @@ const money = new Intl.NumberFormat("ru-KZ", {
 
 const byId = (id) => document.getElementById(id);
 
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
 async function api(path, options = {}) {
     const response = await fetch(path, {
         headers: {
@@ -67,6 +76,7 @@ function render() {
     renderOrderForm();
     renderShops();
     renderOrders();
+    renderAdminForms();
 }
 
 function renderFilters() {
@@ -83,6 +93,13 @@ function renderFilters() {
     brandFilter.value = selected;
 }
 
+function bootImageUrl(boot) {
+    if (boot.imageUrl) {
+        return boot.imageUrl;
+    }
+    return "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80";
+}
+
 function renderBoots() {
     const search = byId("searchInput").value.trim().toLowerCase();
     const brand = byId("brandFilter").value;
@@ -94,17 +111,16 @@ function renderBoots() {
 
     byId("bootsGrid").innerHTML = boots.map((boot) => {
         const shop = boot.shop ? `${boot.shop.name}, ${boot.shop.city}` : "No shop";
-        const image = boot.imageUrl || "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80";
         return `
             <article class="boot-card">
-                <img src="${image}?auto=format&fit=crop&w=900&q=80" alt="${boot.name}">
+                <img src="${escapeHtml(bootImageUrl(boot))}" alt="${escapeHtml(boot.name)}">
                 <div class="boot-body">
                     <div class="boot-title">
-                        <h3>${boot.name}</h3>
+                        <h3>${escapeHtml(boot.name)}</h3>
                         <span class="price">${money.format(boot.price)}</span>
                     </div>
-                    <p class="meta">${boot.brand} · Size ${boot.size} · Stock ${boot.stockQuantity}</p>
-                    <p class="meta">${shop}</p>
+                    <p class="meta">${escapeHtml(boot.brand)} | Size ${escapeHtml(boot.size)} | Stock ${escapeHtml(boot.stockQuantity)}</p>
+                    <p class="meta">${escapeHtml(shop)}</p>
                     <button class="button secondary full" type="button" onclick="selectBoot(${boot.id})">Order this boot</button>
                 </div>
             </article>
@@ -114,11 +130,11 @@ function renderBoots() {
 
 function renderOrderForm() {
     byId("userSelect").innerHTML = state.users.map((user) => `
-        <option value="${user.id}">${user.fullName} (${user.email})</option>
+        <option value="${user.id}">${escapeHtml(user.fullName)} (${escapeHtml(user.email)})</option>
     `).join("");
 
     byId("bootSelect").innerHTML = state.boots.map((boot) => `
-        <option value="${boot.id}">#${boot.id} ${boot.name} · ${money.format(boot.price)}</option>
+        <option value="${boot.id}">#${boot.id} ${escapeHtml(boot.name)} | ${money.format(boot.price)}</option>
     `).join("");
 }
 
@@ -127,9 +143,9 @@ function renderShops() {
         const country = shop.country ? `${shop.country.name} (${shop.country.code})` : "No country";
         return `
             <div class="list-item">
-                <strong>${shop.name}</strong>
-                <span class="meta">${shop.city}, ${shop.address}</span><br>
-                <span class="meta">${country} · ${shop.phone}</span>
+                <strong>${escapeHtml(shop.name)}</strong>
+                <span class="meta">${escapeHtml(shop.city)}, ${escapeHtml(shop.address)}</span><br>
+                <span class="meta">${escapeHtml(country)} | ${escapeHtml(shop.phone)}</span>
             </div>
         `;
     }).join("");
@@ -145,12 +161,39 @@ function renderOrders() {
         const items = order.items.map((item) => `${item.boot.name} x ${item.quantity}`).join(", ");
         return `
             <div class="order-item">
-                <strong>Order #${order.id} · ${order.status} · ${money.format(order.totalPrice)}</strong>
-                <span class="meta">${order.user.fullName} · ${order.deliveryAddress}</span><br>
-                <span class="meta">${items}</span>
+                <strong>Order #${order.id} | ${escapeHtml(order.status)} | ${money.format(order.totalPrice)}</strong>
+                <span class="meta">${escapeHtml(order.user.fullName)} | ${escapeHtml(order.deliveryAddress)}</span><br>
+                <span class="meta">${escapeHtml(items)}</span>
             </div>
         `;
     }).join("");
+}
+
+function renderAdminForms() {
+    const admins = state.users.filter((user) => user.role === "ADMIN");
+    byId("adminSelect").innerHTML = admins.map((admin) => `
+        <option value="${admin.id}">${escapeHtml(admin.fullName)} (${escapeHtml(admin.email)})</option>
+    `).join("");
+
+    byId("countryEditSelect").innerHTML = `<option value="">Create new country</option>` + state.countries.map((country) => `
+        <option value="${country.id}">#${country.id} ${escapeHtml(country.name)}</option>
+    `).join("");
+
+    byId("shopEditSelect").innerHTML = `<option value="">Create new shop</option>` + state.shops.map((shop) => `
+        <option value="${shop.id}">#${shop.id} ${escapeHtml(shop.name)}</option>
+    `).join("");
+
+    byId("bootEditSelect").innerHTML = `<option value="">Create new boot</option>` + state.boots.map((boot) => `
+        <option value="${boot.id}">#${boot.id} ${escapeHtml(boot.name)}</option>
+    `).join("");
+
+    byId("shopCountrySelect").innerHTML = state.countries.map((country) => `
+        <option value="${country.id}">${escapeHtml(country.name)} (${escapeHtml(country.code)})</option>
+    `).join("");
+
+    byId("bootShopSelect").innerHTML = state.shops.map((shop) => `
+        <option value="${shop.id}">${escapeHtml(shop.name)} (${escapeHtml(shop.city)})</option>
+    `).join("");
 }
 
 function selectBoot(id) {
@@ -158,11 +201,15 @@ function selectBoot(id) {
     byId("order").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function showMessage(elementId, text, type) {
+    const message = byId(elementId);
+    message.className = `message ${type || ""}`.trim();
+    message.textContent = text;
+}
+
 async function submitOrder(event) {
     event.preventDefault();
-    const message = byId("orderMessage");
-    message.className = "message";
-    message.textContent = "Creating order...";
+    showMessage("orderMessage", "Creating order...");
 
     const payload = {
         userId: Number(byId("userSelect").value),
@@ -180,20 +227,164 @@ async function submitOrder(event) {
             method: "POST",
             body: JSON.stringify(payload)
         });
-        message.classList.add("success");
-        message.textContent = `Order #${order.id} created successfully.`;
+        showMessage("orderMessage", `Order #${order.id} created successfully.`, "success");
         await loadData();
     } catch (error) {
-        message.classList.add("error");
-        message.textContent = error.message;
+        showMessage("orderMessage", error.message, "error");
     }
+}
+
+async function submitRegistration(event) {
+    event.preventDefault();
+    showMessage("registerMessage", "Registering user...");
+
+    const payload = {
+        fullName: byId("registerName").value,
+        email: byId("registerEmail").value,
+        phone: byId("registerPhone").value,
+        role: "CUSTOMER"
+    };
+
+    try {
+        const user = await api("/api/users", {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+        byId("registerForm").reset();
+        showMessage("registerMessage", `User #${user.id} registered. It is visible in Swagger GET /api/users.`, "success");
+        await loadData();
+        byId("userSelect").value = String(user.id);
+    } catch (error) {
+        showMessage("registerMessage", error.message, "error");
+    }
+}
+
+function ensureAdmin() {
+    if (!byId("adminSelect").value) {
+        throw new Error("No admin user found. Seed data should create YOURKICKS Admin.");
+    }
+}
+
+async function submitCountry(event) {
+    event.preventDefault();
+    try {
+        ensureAdmin();
+        const id = byId("countryEditSelect").value;
+        const payload = {
+            name: byId("countryName").value,
+            code: byId("countryCode").value
+        };
+        await api(id ? `/api/countries/${id}` : "/api/countries", {
+            method: id ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+        });
+        showMessage("countryMessage", id ? "Country updated." : "Country created.", "success");
+        await loadData();
+    } catch (error) {
+        showMessage("countryMessage", error.message, "error");
+    }
+}
+
+async function submitShop(event) {
+    event.preventDefault();
+    try {
+        ensureAdmin();
+        const id = byId("shopEditSelect").value;
+        const payload = {
+            name: byId("shopName").value,
+            city: byId("shopCity").value,
+            address: byId("shopAddress").value,
+            phone: byId("shopPhone").value,
+            countryId: Number(byId("shopCountrySelect").value)
+        };
+        await api(id ? `/api/shops/${id}` : "/api/shops", {
+            method: id ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+        });
+        showMessage("shopMessage", id ? "Shop updated." : "Shop created.", "success");
+        await loadData();
+    } catch (error) {
+        showMessage("shopMessage", error.message, "error");
+    }
+}
+
+async function submitBoot(event) {
+    event.preventDefault();
+    try {
+        ensureAdmin();
+        const id = byId("bootEditSelect").value;
+        const payload = {
+            name: byId("bootName").value,
+            brand: byId("bootBrand").value,
+            description: byId("bootDescription").value,
+            price: Number(byId("bootPrice").value),
+            size: Number(byId("bootSize").value),
+            stockQuantity: Number(byId("bootStock").value),
+            imageUrl: byId("bootImage").value,
+            shopId: Number(byId("bootShopSelect").value)
+        };
+        await api(id ? `/api/boots/${id}` : "/api/boots", {
+            method: id ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+        });
+        showMessage("bootMessage", id ? "Boot updated." : "Boot created.", "success");
+        await loadData();
+    } catch (error) {
+        showMessage("bootMessage", error.message, "error");
+    }
+}
+
+function fillCountryForm() {
+    const country = state.countries.find((item) => String(item.id) === byId("countryEditSelect").value);
+    byId("countryName").value = country?.name || "";
+    byId("countryCode").value = country?.code || "";
+}
+
+function fillShopForm() {
+    const shop = state.shops.find((item) => String(item.id) === byId("shopEditSelect").value);
+    byId("shopName").value = shop?.name || "";
+    byId("shopCity").value = shop?.city || "";
+    byId("shopAddress").value = shop?.address || "";
+    byId("shopPhone").value = shop?.phone || "";
+    byId("shopCountrySelect").value = shop?.country?.id ? String(shop.country.id) : byId("shopCountrySelect").value;
+}
+
+function fillBootForm() {
+    const boot = state.boots.find((item) => String(item.id) === byId("bootEditSelect").value);
+    byId("bootName").value = boot?.name || "";
+    byId("bootBrand").value = boot?.brand || "";
+    byId("bootPrice").value = boot?.price || "";
+    byId("bootSize").value = boot?.size || "";
+    byId("bootStock").value = boot?.stockQuantity || "";
+    byId("bootImage").value = boot?.imageUrl || "";
+    byId("bootDescription").value = boot?.description || "";
+    byId("bootShopSelect").value = boot?.shop?.id ? String(boot.shop.id) : byId("bootShopSelect").value;
 }
 
 byId("searchInput").addEventListener("input", renderBoots);
 byId("brandFilter").addEventListener("change", renderBoots);
 byId("orderForm").addEventListener("submit", submitOrder);
+byId("registerForm").addEventListener("submit", submitRegistration);
+byId("countryForm").addEventListener("submit", submitCountry);
+byId("shopForm").addEventListener("submit", submitShop);
+byId("bootForm").addEventListener("submit", submitBoot);
+byId("countryEditSelect").addEventListener("change", fillCountryForm);
+byId("shopEditSelect").addEventListener("change", fillShopForm);
+byId("bootEditSelect").addEventListener("change", fillBootForm);
+byId("newCountryButton").addEventListener("click", () => {
+    byId("countryEditSelect").value = "";
+    fillCountryForm();
+});
+byId("newShopButton").addEventListener("click", () => {
+    byId("shopEditSelect").value = "";
+    fillShopForm();
+});
+byId("newBootButton").addEventListener("click", () => {
+    byId("bootEditSelect").value = "";
+    fillBootForm();
+});
 byId("refreshButton").addEventListener("click", loadData);
 
 loadData().catch((error) => {
-    document.body.innerHTML = `<main class="section"><div class="panel"><h1>Cannot load frontend</h1><p>${error.message}</p></div></main>`;
+    document.body.innerHTML = `<main class="section"><div class="panel"><h1>Cannot load frontend</h1><p>${escapeHtml(error.message)}</p></div></main>`;
 });
