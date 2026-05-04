@@ -3,7 +3,8 @@ const state = {
     users: [],
     shops: [],
     countries: [],
-    orders: []
+    orders: [],
+    currentUserId: localStorage.getItem("yourkicks.currentUserId")
 };
 
 const money = new Intl.NumberFormat("ru-KZ", {
@@ -13,6 +14,8 @@ const money = new Intl.NumberFormat("ru-KZ", {
 });
 
 const byId = (id) => document.getElementById(id);
+const currentUser = () => state.users.find((user) => String(user.id) === String(state.currentUserId));
+const isAdmin = () => currentUser()?.role === "ADMIN";
 
 function escapeHtml(value) {
     return String(value ?? "")
@@ -64,6 +67,11 @@ async function loadData() {
     state.countries = countries;
     state.orders = orders;
 
+    if (state.currentUserId && !currentUser()) {
+        state.currentUserId = null;
+        localStorage.removeItem("yourkicks.currentUserId");
+    }
+
     render();
 }
 
@@ -71,12 +79,33 @@ function render() {
     byId("bootCount").textContent = state.boots.length;
     byId("shopCount").textContent = state.shops.length;
     byId("orderCount").textContent = state.orders.length;
+    renderAccount();
     renderFilters();
     renderBoots();
     renderOrderForm();
     renderShops();
     renderOrders();
     renderAdminForms();
+}
+
+function renderAccount() {
+    const user = currentUser();
+    const accountBadge = byId("accountBadge");
+    const accountButton = byId("accountButton");
+    const logoutButton = byId("logoutButton");
+
+    if (!user) {
+        accountBadge.textContent = "Guest";
+        accountBadge.className = "account-badge";
+        accountButton.textContent = "Sign in";
+        logoutButton.classList.add("hidden");
+        return;
+    }
+
+    accountBadge.textContent = `${user.fullName} | ${user.role}`;
+    accountBadge.className = `account-badge ${user.role === "ADMIN" ? "admin" : "customer"}`;
+    accountButton.textContent = "Switch account";
+    logoutButton.classList.remove("hidden");
 }
 
 function renderFilters() {
@@ -94,10 +123,7 @@ function renderFilters() {
 }
 
 function bootImageUrl(boot) {
-    if (boot.imageUrl) {
-        return boot.imageUrl;
-    }
-    return "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80";
+    return boot.imageUrl || "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80";
 }
 
 function renderBoots() {
@@ -129,13 +155,24 @@ function renderBoots() {
 }
 
 function renderOrderForm() {
-    byId("userSelect").innerHTML = state.users.map((user) => `
-        <option value="${user.id}">${escapeHtml(user.fullName)} (${escapeHtml(user.email)})</option>
-    `).join("");
-
     byId("bootSelect").innerHTML = state.boots.map((boot) => `
         <option value="${boot.id}">#${boot.id} ${escapeHtml(boot.name)} | ${money.format(boot.price)}</option>
     `).join("");
+
+    const notice = byId("orderAuthNotice");
+    const form = byId("orderForm");
+    const user = currentUser();
+
+    if (!user) {
+        notice.textContent = "Sign in or register before placing an order.";
+        notice.className = "notice";
+        form.classList.add("disabled-form");
+        return;
+    }
+
+    notice.textContent = `Ordering as ${user.fullName} (${user.role}).`;
+    notice.className = user.role === "ADMIN" ? "notice admin" : "notice success";
+    form.classList.remove("disabled-form");
 }
 
 function renderShops() {
@@ -170,10 +207,27 @@ function renderOrders() {
 }
 
 function renderAdminForms() {
-    const admins = state.users.filter((user) => user.role === "ADMIN");
-    byId("adminSelect").innerHTML = admins.map((admin) => `
-        <option value="${admin.id}">${escapeHtml(admin.fullName)} (${escapeHtml(admin.email)})</option>
+    byId("loginUserSelect").innerHTML = state.users.map((user) => `
+        <option value="${user.id}">${escapeHtml(user.fullName)} | ${escapeHtml(user.role)} | ${escapeHtml(user.email)}</option>
     `).join("");
+
+    const adminSection = byId("admin");
+    const adminLocked = byId("adminLocked");
+
+    if (!isAdmin()) {
+        adminSection.classList.add("hidden");
+        adminLocked.classList.remove("hidden");
+        return;
+    }
+
+    adminLocked.classList.add("hidden");
+    adminSection.classList.remove("hidden");
+    byId("adminPrivileges").innerHTML = `
+        <span class="privilege">Logged in as ${escapeHtml(currentUser().fullName)}</span>
+        <span class="privilege">Can edit catalog</span>
+        <span class="privilege">Can edit shop addresses</span>
+        <span class="privilege">Can edit countries</span>
+    `;
 
     byId("countryEditSelect").innerHTML = `<option value="">Create new country</option>` + state.countries.map((country) => `
         <option value="${country.id}">#${country.id} ${escapeHtml(country.name)}</option>
@@ -197,6 +251,11 @@ function renderAdminForms() {
 }
 
 function selectBoot(id) {
+    if (!currentUser()) {
+        showMessage("accountMessage", "Register or sign in before ordering.", "error");
+        openAccountModal("register");
+        return;
+    }
     byId("bootSelect").value = String(id);
     byId("order").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -207,12 +266,57 @@ function showMessage(elementId, text, type) {
     message.textContent = text;
 }
 
+function openAccountModal(tab = "login") {
+    byId("accountModal").classList.remove("hidden");
+    byId("accountModal").setAttribute("aria-hidden", "false");
+    setAccountTab(tab);
+}
+
+function closeAccountModal() {
+    byId("accountModal").classList.add("hidden");
+    byId("accountModal").setAttribute("aria-hidden", "true");
+    showMessage("accountMessage", "");
+}
+
+function setAccountTab(tab) {
+    const isRegister = tab === "register";
+    byId("loginForm").classList.toggle("hidden", isRegister);
+    byId("registerForm").classList.toggle("hidden", !isRegister);
+    byId("loginTab").classList.toggle("active", !isRegister);
+    byId("registerTab").classList.toggle("active", isRegister);
+}
+
+function signIn(userId) {
+    state.currentUserId = String(userId);
+    localStorage.setItem("yourkicks.currentUserId", state.currentUserId);
+    render();
+}
+
+function logout() {
+    state.currentUserId = null;
+    localStorage.removeItem("yourkicks.currentUserId");
+    render();
+}
+
+async function submitLogin(event) {
+    event.preventDefault();
+    signIn(byId("loginUserSelect").value);
+    closeAccountModal();
+}
+
 async function submitOrder(event) {
     event.preventDefault();
-    showMessage("orderMessage", "Creating order...");
 
+    const user = currentUser();
+    if (!user) {
+        showMessage("orderMessage", "You must register or sign in before creating an order.", "error");
+        openAccountModal("register");
+        return;
+    }
+
+    showMessage("orderMessage", "Creating order...");
     const payload = {
-        userId: Number(byId("userSelect").value),
+        userId: Number(user.id),
         deliveryAddress: byId("addressInput").value,
         items: [
             {
@@ -227,7 +331,7 @@ async function submitOrder(event) {
             method: "POST",
             body: JSON.stringify(payload)
         });
-        showMessage("orderMessage", `Order #${order.id} created successfully.`, "success");
+        showMessage("orderMessage", `Order #${order.id} created successfully for ${user.fullName}.`, "success");
         await loadData();
     } catch (error) {
         showMessage("orderMessage", error.message, "error");
@@ -236,7 +340,7 @@ async function submitOrder(event) {
 
 async function submitRegistration(event) {
     event.preventDefault();
-    showMessage("registerMessage", "Registering user...");
+    showMessage("accountMessage", "Registering user...");
 
     const payload = {
         fullName: byId("registerName").value,
@@ -251,17 +355,18 @@ async function submitRegistration(event) {
             body: JSON.stringify(payload)
         });
         byId("registerForm").reset();
-        showMessage("registerMessage", `User #${user.id} registered. It is visible in Swagger GET /api/users.`, "success");
         await loadData();
-        byId("userSelect").value = String(user.id);
+        signIn(user.id);
+        closeAccountModal();
+        showMessage("orderMessage", `Registered and signed in as ${user.fullName}. You can place an order now.`, "success");
     } catch (error) {
-        showMessage("registerMessage", error.message, "error");
+        showMessage("accountMessage", error.message, "error");
     }
 }
 
 function ensureAdmin() {
-    if (!byId("adminSelect").value) {
-        throw new Error("No admin user found. Seed data should create YOURKICKS Admin.");
+    if (!isAdmin()) {
+        throw new Error("Sign in as YOURKICKS Admin to use admin privileges.");
     }
 }
 
@@ -364,6 +469,7 @@ function fillBootForm() {
 byId("searchInput").addEventListener("input", renderBoots);
 byId("brandFilter").addEventListener("change", renderBoots);
 byId("orderForm").addEventListener("submit", submitOrder);
+byId("loginForm").addEventListener("submit", submitLogin);
 byId("registerForm").addEventListener("submit", submitRegistration);
 byId("countryForm").addEventListener("submit", submitCountry);
 byId("shopForm").addEventListener("submit", submitShop);
@@ -384,6 +490,17 @@ byId("newBootButton").addEventListener("click", () => {
     fillBootForm();
 });
 byId("refreshButton").addEventListener("click", loadData);
+byId("accountButton").addEventListener("click", () => openAccountModal("login"));
+byId("heroAccountButton").addEventListener("click", () => openAccountModal("register"));
+byId("logoutButton").addEventListener("click", logout);
+byId("closeAccountModal").addEventListener("click", closeAccountModal);
+byId("loginTab").addEventListener("click", () => setAccountTab("login"));
+byId("registerTab").addEventListener("click", () => setAccountTab("register"));
+byId("accountModal").addEventListener("click", (event) => {
+    if (event.target.id === "accountModal") {
+        closeAccountModal();
+    }
+});
 
 loadData().catch((error) => {
     document.body.innerHTML = `<main class="section"><div class="panel"><h1>Cannot load frontend</h1><p>${escapeHtml(error.message)}</p></div></main>`;

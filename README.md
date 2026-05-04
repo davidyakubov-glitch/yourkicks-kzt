@@ -78,9 +78,11 @@ http://localhost:8080/
 
 The frontend includes:
 
-- customer registration through `POST /api/users`;
+- account modal with sign in and customer registration through `POST /api/users`;
 - order creation through `POST /api/orders`;
-- an admin section for the seeded `YOURKICKS Admin`;
+- order creation only for the currently signed-in user;
+- an admin-only section for the seeded `YOURKICKS Admin`;
+- visible admin privileges after signing in as admin;
 - catalog management for countries, shops, and boots.
 
 H2 console:

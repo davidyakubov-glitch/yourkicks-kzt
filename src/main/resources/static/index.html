@@ -14,11 +14,15 @@
         </a>
         <nav class="nav">
             <a href="#catalog">Catalog</a>
-            <a href="#register">Register</a>
             <a href="#shops">Shops</a>
             <a href="#admin">Admin</a>
             <a href="/swagger-ui.html">Swagger</a>
         </nav>
+        <div class="account-bar">
+            <div id="accountBadge" class="account-badge">Guest</div>
+            <button id="accountButton" class="button secondary" type="button">Sign in</button>
+            <button id="logoutButton" class="button ghost hidden" type="button">Log out</button>
+        </div>
     </header>
 
     <main>
@@ -29,6 +33,7 @@
                 <p class="lead">Browse boots, check shops by country, and create an order directly through the Spring Boot REST API.</p>
                 <div class="hero-actions">
                     <a class="button primary" href="#catalog">View catalog</a>
+                    <button id="heroAccountButton" class="button secondary" type="button">Create account</button>
                     <a class="button secondary" href="/swagger-ui.html">Open API</a>
                 </div>
             </div>
@@ -65,35 +70,11 @@
         </section>
 
         <section class="section split">
-            <div id="register" class="panel">
-                <p class="eyebrow">Registration</p>
-                <h2>Create user</h2>
-                <form id="registerForm">
-                    <label>
-                        Full name
-                        <input id="registerName" type="text" placeholder="New Customer" required>
-                    </label>
-                    <label>
-                        Email
-                        <input id="registerEmail" type="email" placeholder="customer@example.com" required>
-                    </label>
-                    <label>
-                        Phone
-                        <input id="registerPhone" type="text" placeholder="+77000000003" required>
-                    </label>
-                    <button class="button primary full" type="submit">Register customer</button>
-                </form>
-                <p id="registerMessage" class="message"></p>
-            </div>
-
             <div id="order" class="panel">
                 <p class="eyebrow">Order</p>
                 <h2>Create order</h2>
+                <div id="orderAuthNotice" class="notice">Sign in or register before placing an order.</div>
                 <form id="orderForm">
-                    <label>
-                        Customer
-                        <select id="userSelect" required></select>
-                    </label>
                     <label>
                         Boot
                         <select id="bootSelect" required></select>
@@ -129,13 +110,13 @@
             <div id="ordersList" class="orders"></div>
         </section>
 
-        <section class="section" id="admin">
+        <section class="section hidden" id="admin">
             <div class="section-heading">
                 <div>
                     <p class="eyebrow">Admin</p>
                     <h2>Manage catalog and locations</h2>
                 </div>
-                <select id="adminSelect" class="compact-select"></select>
+                <div id="adminPrivileges" class="privileges"></div>
             </div>
 
             <div class="admin-grid">
@@ -248,7 +229,58 @@
                 </div>
             </div>
         </section>
+
+        <section class="section" id="adminLocked">
+            <div class="panel">
+                <p class="eyebrow">Admin</p>
+                <h2>Admin privileges are hidden</h2>
+                <p class="meta">Sign in as YOURKICKS Admin to manage catalog, shop addresses, and countries.</p>
+                <button class="button secondary" type="button" onclick="openAccountModal()">Sign in as admin</button>
+            </div>
+        </section>
     </main>
+
+    <div id="accountModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div>
+                    <p class="eyebrow">Account</p>
+                    <h2>Sign in or register</h2>
+                </div>
+                <button id="closeAccountModal" class="icon-button" type="button" aria-label="Close">x</button>
+            </div>
+
+            <div class="tabs">
+                <button id="loginTab" class="tab active" type="button">Sign in</button>
+                <button id="registerTab" class="tab" type="button">Register</button>
+            </div>
+
+            <form id="loginForm">
+                <label>
+                    Account
+                    <select id="loginUserSelect" required></select>
+                </label>
+                <button class="button primary full" type="submit">Sign in</button>
+            </form>
+
+            <form id="registerForm" class="hidden">
+                <label>
+                    Full name
+                    <input id="registerName" type="text" placeholder="New Customer" required>
+                </label>
+                <label>
+                    Email
+                    <input id="registerEmail" type="email" placeholder="customer@example.com" required>
+                </label>
+                <label>
+                    Phone
+                    <input id="registerPhone" type="text" placeholder="+77000000003" required>
+                </label>
+                <button class="button primary full" type="submit">Register and sign in</button>
+            </form>
+            <p id="accountMessage" class="message"></p>
+        </div>
+    </div>
 
     <script src="/app.js"></script>
 </body>
