@@ -48,7 +48,11 @@ public class CartService {
                     cart.getItems().add(newItem);
                     return newItem;
                 });
-        item.setQuantity(item.getQuantity() + request.getQuantity());
+        int newQuantity = item.getQuantity() + request.getQuantity();
+        if (sneaker.getStockQuantity() < newQuantity) {
+            throw new IllegalStateException("Not enough stock for sneaker: " + sneaker.getName());
+        }
+        item.setQuantity(newQuantity);
         return cartRepository.save(cart);
     }
 
