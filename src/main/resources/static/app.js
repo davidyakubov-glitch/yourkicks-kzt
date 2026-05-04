@@ -36,7 +36,7 @@ async function api(path, options = {}) {
     });
 
     if (!response.ok) {
-        let message = `Request failed: ${response.status}`;
+        let message = `Ошибка запроса: ${response.status}`;
         try {
             const error = await response.json();
             message = error.message || error.error || message;
@@ -95,16 +95,16 @@ function renderAccount() {
     const logoutButton = byId("logoutButton");
 
     if (!user) {
-        accountBadge.textContent = "Guest";
+        accountBadge.textContent = "Гость";
         accountBadge.className = "account-badge";
-        accountButton.textContent = "Sign in";
+        accountButton.textContent = "Войти";
         logoutButton.classList.add("hidden");
         return;
     }
 
     accountBadge.textContent = `${user.fullName} | ${user.role}`;
     accountBadge.className = `account-badge ${user.role === "ADMIN" ? "admin" : "customer"}`;
-    accountButton.textContent = "Switch account";
+    accountButton.textContent = "Сменить аккаунт";
     logoutButton.classList.remove("hidden");
 }
 
@@ -112,7 +112,7 @@ function renderFilters() {
     const brands = [...new Set(state.boots.map((boot) => boot.brand))].sort();
     const brandFilter = byId("brandFilter");
     const selected = brandFilter.value;
-    brandFilter.innerHTML = `<option value="">All brands</option>`;
+    brandFilter.innerHTML = `<option value="">Все бренды</option>`;
     brands.forEach((brand) => {
         const option = document.createElement("option");
         option.value = brand;
@@ -136,7 +136,7 @@ function renderBoots() {
     });
 
     byId("bootsGrid").innerHTML = boots.map((boot) => {
-        const shop = boot.shop ? `${boot.shop.name}, ${boot.shop.city}` : "No shop";
+        const shop = boot.shop ? `${boot.shop.name}, ${boot.shop.city}` : "Магазин не указан";
         return `
             <article class="boot-card">
                 <img src="${escapeHtml(bootImageUrl(boot))}" alt="${escapeHtml(boot.name)}">
@@ -145,9 +145,9 @@ function renderBoots() {
                         <h3>${escapeHtml(boot.name)}</h3>
                         <span class="price">${money.format(boot.price)}</span>
                     </div>
-                    <p class="meta">${escapeHtml(boot.brand)} | Size ${escapeHtml(boot.size)} | Stock ${escapeHtml(boot.stockQuantity)}</p>
+                    <p class="meta">${escapeHtml(boot.brand)} | Размер ${escapeHtml(boot.size)} | Остаток ${escapeHtml(boot.stockQuantity)}</p>
                     <p class="meta">${escapeHtml(shop)}</p>
-                    <button class="button secondary full" type="button" onclick="selectBoot(${boot.id})">Order this boot</button>
+                    <button class="button secondary full" type="button" onclick="selectBoot(${boot.id})">Заказать эту пару</button>
                 </div>
             </article>
         `;
@@ -164,20 +164,20 @@ function renderOrderForm() {
     const user = currentUser();
 
     if (!user) {
-        notice.textContent = "Sign in or register before placing an order.";
+        notice.textContent = "Войдите или зарегистрируйтесь перед оформлением заказа.";
         notice.className = "notice";
         form.classList.add("disabled-form");
         return;
     }
 
-    notice.textContent = `Ordering as ${user.fullName} (${user.role}).`;
+    notice.textContent = `Заказ оформляется от имени ${user.fullName} (${user.role}).`;
     notice.className = user.role === "ADMIN" ? "notice admin" : "notice success";
     form.classList.remove("disabled-form");
 }
 
 function renderShops() {
     byId("shopsList").innerHTML = state.shops.map((shop) => {
-        const country = shop.country ? `${shop.country.name} (${shop.country.code})` : "No country";
+        const country = shop.country ? `${shop.country.name} (${shop.country.code})` : "Страна не указана";
         return `
             <div class="list-item">
                 <strong>${escapeHtml(shop.name)}</strong>
@@ -190,7 +190,7 @@ function renderShops() {
 
 function renderOrders() {
     if (!state.orders.length) {
-        byId("ordersList").innerHTML = `<div class="order-item">No orders yet.</div>`;
+        byId("ordersList").innerHTML = `<div class="order-item">Заказов пока нет.</div>`;
         return;
     }
 
@@ -198,7 +198,7 @@ function renderOrders() {
         const items = order.items.map((item) => `${item.boot.name} x ${item.quantity}`).join(", ");
         return `
             <div class="order-item">
-                <strong>Order #${order.id} | ${escapeHtml(order.status)} | ${money.format(order.totalPrice)}</strong>
+                <strong>Заказ #${order.id} | ${escapeHtml(order.status)} | ${money.format(order.totalPrice)}</strong>
                 <span class="meta">${escapeHtml(order.user.fullName)} | ${escapeHtml(order.deliveryAddress)}</span><br>
                 <span class="meta">${escapeHtml(items)}</span>
             </div>
@@ -223,21 +223,21 @@ function renderAdminForms() {
     adminLocked.classList.add("hidden");
     adminSection.classList.remove("hidden");
     byId("adminPrivileges").innerHTML = `
-        <span class="privilege">Logged in as ${escapeHtml(currentUser().fullName)}</span>
-        <span class="privilege">Can edit catalog</span>
-        <span class="privilege">Can edit shop addresses</span>
-        <span class="privilege">Can edit countries</span>
+        <span class="privilege">Вход: ${escapeHtml(currentUser().fullName)}</span>
+        <span class="privilege">Может менять каталог</span>
+        <span class="privilege">Может менять адреса магазинов</span>
+        <span class="privilege">Может менять страны</span>
     `;
 
-    byId("countryEditSelect").innerHTML = `<option value="">Create new country</option>` + state.countries.map((country) => `
+    byId("countryEditSelect").innerHTML = `<option value="">Создать новую страну</option>` + state.countries.map((country) => `
         <option value="${country.id}">#${country.id} ${escapeHtml(country.name)}</option>
     `).join("");
 
-    byId("shopEditSelect").innerHTML = `<option value="">Create new shop</option>` + state.shops.map((shop) => `
+    byId("shopEditSelect").innerHTML = `<option value="">Создать новый магазин</option>` + state.shops.map((shop) => `
         <option value="${shop.id}">#${shop.id} ${escapeHtml(shop.name)}</option>
     `).join("");
 
-    byId("bootEditSelect").innerHTML = `<option value="">Create new boot</option>` + state.boots.map((boot) => `
+    byId("bootEditSelect").innerHTML = `<option value="">Создать новые кроссовки</option>` + state.boots.map((boot) => `
         <option value="${boot.id}">#${boot.id} ${escapeHtml(boot.name)}</option>
     `).join("");
 
@@ -252,7 +252,7 @@ function renderAdminForms() {
 
 function selectBoot(id) {
     if (!currentUser()) {
-        showMessage("accountMessage", "Register or sign in before ordering.", "error");
+        showMessage("accountMessage", "Зарегистрируйтесь или войдите перед заказом.", "error");
         openAccountModal("register");
         return;
     }
@@ -309,12 +309,12 @@ async function submitOrder(event) {
 
     const user = currentUser();
     if (!user) {
-        showMessage("orderMessage", "You must register or sign in before creating an order.", "error");
+        showMessage("orderMessage", "Чтобы оформить заказ, нужно зарегистрироваться или войти.", "error");
         openAccountModal("register");
         return;
     }
 
-    showMessage("orderMessage", "Creating order...");
+    showMessage("orderMessage", "Создаём заказ...");
     const payload = {
         userId: Number(user.id),
         deliveryAddress: byId("addressInput").value,
@@ -331,7 +331,7 @@ async function submitOrder(event) {
             method: "POST",
             body: JSON.stringify(payload)
         });
-        showMessage("orderMessage", `Order #${order.id} created successfully for ${user.fullName}.`, "success");
+        showMessage("orderMessage", `Заказ #${order.id} успешно создан для ${user.fullName}.`, "success");
         await loadData();
     } catch (error) {
         showMessage("orderMessage", error.message, "error");
@@ -340,7 +340,7 @@ async function submitOrder(event) {
 
 async function submitRegistration(event) {
     event.preventDefault();
-    showMessage("accountMessage", "Registering user...");
+    showMessage("accountMessage", "Регистрируем пользователя...");
 
     const payload = {
         fullName: byId("registerName").value,
@@ -358,7 +358,7 @@ async function submitRegistration(event) {
         await loadData();
         signIn(user.id);
         closeAccountModal();
-        showMessage("orderMessage", `Registered and signed in as ${user.fullName}. You can place an order now.`, "success");
+        showMessage("orderMessage", `Вы зарегистрированы и вошли как ${user.fullName}. Теперь можно оформить заказ.`, "success");
     } catch (error) {
         showMessage("accountMessage", error.message, "error");
     }
@@ -366,7 +366,7 @@ async function submitRegistration(event) {
 
 function ensureAdmin() {
     if (!isAdmin()) {
-        throw new Error("Sign in as YOURKICKS Admin to use admin privileges.");
+        throw new Error("Войдите как YOURKICKS Admin, чтобы использовать админ-права.");
     }
 }
 
@@ -383,7 +383,7 @@ async function submitCountry(event) {
             method: id ? "PUT" : "POST",
             body: JSON.stringify(payload)
         });
-        showMessage("countryMessage", id ? "Country updated." : "Country created.", "success");
+        showMessage("countryMessage", id ? "Страна обновлена." : "Страна создана.", "success");
         await loadData();
     } catch (error) {
         showMessage("countryMessage", error.message, "error");
@@ -406,7 +406,7 @@ async function submitShop(event) {
             method: id ? "PUT" : "POST",
             body: JSON.stringify(payload)
         });
-        showMessage("shopMessage", id ? "Shop updated." : "Shop created.", "success");
+        showMessage("shopMessage", id ? "Магазин обновлён." : "Магазин создан.", "success");
         await loadData();
     } catch (error) {
         showMessage("shopMessage", error.message, "error");
@@ -432,7 +432,7 @@ async function submitBoot(event) {
             method: id ? "PUT" : "POST",
             body: JSON.stringify(payload)
         });
-        showMessage("bootMessage", id ? "Boot updated." : "Boot created.", "success");
+        showMessage("bootMessage", id ? "Кроссовки обновлены." : "Кроссовки созданы.", "success");
         await loadData();
     } catch (error) {
         showMessage("bootMessage", error.message, "error");
@@ -503,5 +503,5 @@ byId("accountModal").addEventListener("click", (event) => {
 });
 
 loadData().catch((error) => {
-    document.body.innerHTML = `<main class="section"><div class="panel"><h1>Cannot load frontend</h1><p>${escapeHtml(error.message)}</p></div></main>`;
+    document.body.innerHTML = `<main class="section"><div class="panel"><h1>Не удалось загрузить фронтенд</h1><p>${escapeHtml(error.message)}</p></div></main>`;
 });

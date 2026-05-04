@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,42 +13,42 @@
             <span>YOURKICKS.KZT</span>
         </a>
         <nav class="nav">
-            <a href="#catalog">Catalog</a>
-            <a href="#shops">Shops</a>
-            <a href="#admin">Admin</a>
+            <a href="#catalog">Каталог</a>
+            <a href="#shops">Магазины</a>
+            <a href="#admin">Админ</a>
             <a href="/swagger-ui.html">Swagger</a>
         </nav>
         <div class="account-bar">
-            <div id="accountBadge" class="account-badge">Guest</div>
-            <button id="accountButton" class="button secondary" type="button">Sign in</button>
-            <button id="logoutButton" class="button ghost hidden" type="button">Log out</button>
+            <div id="accountBadge" class="account-badge">Гость</div>
+            <button id="accountButton" class="button secondary" type="button">Войти</button>
+            <button id="logoutButton" class="button ghost hidden" type="button">Выйти</button>
         </div>
     </header>
 
     <main>
         <section class="hero">
             <div class="hero-copy">
-                <p class="eyebrow">Sneaker store final project</p>
-                <h1>Find your next pair in YOURKICKS.KZT</h1>
-                <p class="lead">Browse boots, check shops by country, and create an order directly through the Spring Boot REST API.</p>
+                <p class="eyebrow">Финальный проект магазина кроссовок</p>
+                <h1>Найди свою следующую пару в YOURKICKS.KZT</h1>
+                <p class="lead">Смотри каталог кроссовок, проверяй магазины по странам и оформляй заказ через Spring Boot REST API.</p>
                 <div class="hero-actions">
-                    <a class="button primary" href="#catalog">View catalog</a>
-                    <button id="heroAccountButton" class="button secondary" type="button">Create account</button>
-                    <a class="button secondary" href="/swagger-ui.html">Open API</a>
+                    <a class="button primary" href="#catalog">Открыть каталог</a>
+                    <button id="heroAccountButton" class="button secondary" type="button">Создать аккаунт</button>
+                    <a class="button secondary" href="/swagger-ui.html">Открыть API</a>
                 </div>
             </div>
             <div class="hero-panel">
                 <div class="stat">
                     <span id="bootCount">0</span>
-                    <p>Boots</p>
+                    <p>Кроссовки</p>
                 </div>
                 <div class="stat">
                     <span id="shopCount">0</span>
-                    <p>Shops</p>
+                    <p>Магазины</p>
                 </div>
                 <div class="stat">
                     <span id="orderCount">0</span>
-                    <p>Orders</p>
+                    <p>Заказы</p>
                 </div>
             </div>
         </section>
@@ -56,13 +56,13 @@
         <section class="section" id="catalog">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">Catalog</p>
-                    <h2>Available boots</h2>
+                    <p class="eyebrow">Каталог</p>
+                    <h2>Доступные кроссовки</h2>
                 </div>
                 <div class="filters">
-                    <input id="searchInput" type="search" placeholder="Search by name">
+                    <input id="searchInput" type="search" placeholder="Поиск по названию">
                     <select id="brandFilter">
-                        <option value="">All brands</option>
+                        <option value="">Все бренды</option>
                     </select>
                 </div>
             </div>
@@ -71,30 +71,30 @@
 
         <section class="section split">
             <div id="order" class="panel">
-                <p class="eyebrow">Order</p>
-                <h2>Create order</h2>
-                <div id="orderAuthNotice" class="notice">Sign in or register before placing an order.</div>
+                <p class="eyebrow">Заказ</p>
+                <h2>Оформить заказ</h2>
+                <div id="orderAuthNotice" class="notice">Войдите или зарегистрируйтесь перед оформлением заказа.</div>
                 <form id="orderForm">
                     <label>
-                        Boot
+                        Кроссовки
                         <select id="bootSelect" required></select>
                     </label>
                     <label>
-                        Quantity
+                        Количество
                         <input id="quantityInput" type="number" min="1" value="1" required>
                     </label>
                     <label>
-                        Delivery address
+                        Адрес доставки
                         <input id="addressInput" type="text" value="Astana, Mangilik El 55" required>
                     </label>
-                    <button class="button primary full" type="submit">Place order</button>
+                    <button class="button primary full" type="submit">Оформить заказ</button>
                 </form>
                 <p id="orderMessage" class="message"></p>
             </div>
 
             <div class="panel" id="shops">
-                <p class="eyebrow">Locations</p>
-                <h2>Shops and countries</h2>
+                <p class="eyebrow">Локации</p>
+                <h2>Магазины и страны</h2>
                 <div id="shopsList" class="list"></div>
             </div>
         </section>
@@ -102,10 +102,10 @@
         <section class="section">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">Orders</p>
-                    <h2>Latest orders</h2>
+                    <p class="eyebrow">Заказы</p>
+                    <h2>Последние заказы</h2>
                 </div>
-                <button id="refreshButton" class="button secondary" type="button">Refresh</button>
+                <button id="refreshButton" class="button secondary" type="button">Обновить</button>
             </div>
             <div id="ordersList" class="orders"></div>
         </section>
@@ -113,116 +113,116 @@
         <section class="section hidden" id="admin">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">Admin</p>
-                    <h2>Manage catalog and locations</h2>
+                    <p class="eyebrow">Админ</p>
+                    <h2>Управление каталогом и магазинами</h2>
                 </div>
                 <div id="adminPrivileges" class="privileges"></div>
             </div>
 
             <div class="admin-grid">
                 <div class="panel">
-                    <p class="eyebrow">Country</p>
-                    <h2>Add or update country</h2>
+                    <p class="eyebrow">Страна</p>
+                    <h2>Добавить или обновить страну</h2>
                     <form id="countryForm">
                         <label>
-                            Country for update
+                            Страна для обновления
                             <select id="countryEditSelect"></select>
                         </label>
                         <label>
-                            Name
+                            Название
                             <input id="countryName" type="text" placeholder="Kazakhstan" required>
                         </label>
                         <label>
-                            Code
+                            Код
                             <input id="countryCode" type="text" placeholder="KZ" required>
                         </label>
                         <div class="form-actions">
-                            <button class="button primary" type="submit">Save country</button>
-                            <button id="newCountryButton" class="button secondary" type="button">New</button>
+                            <button class="button primary" type="submit">Сохранить страну</button>
+                            <button id="newCountryButton" class="button secondary" type="button">Новая</button>
                         </div>
                     </form>
                     <p id="countryMessage" class="message"></p>
                 </div>
 
                 <div class="panel">
-                    <p class="eyebrow">Shop</p>
-                    <h2>Add or update shop</h2>
+                    <p class="eyebrow">Магазин</p>
+                    <h2>Добавить или обновить магазин</h2>
                     <form id="shopForm">
                         <label>
-                            Shop for update
+                            Магазин для обновления
                             <select id="shopEditSelect"></select>
                         </label>
                         <label>
-                            Name
+                            Название
                             <input id="shopName" type="text" placeholder="YOURKICKS Astana" required>
                         </label>
                         <label>
-                            City
+                            Город
                             <input id="shopCity" type="text" placeholder="Astana" required>
                         </label>
                         <label>
-                            Address
+                            Адрес
                             <input id="shopAddress" type="text" placeholder="Mangilik El 55" required>
                         </label>
                         <label>
-                            Phone
+                            Телефон
                             <input id="shopPhone" type="text" placeholder="+77000000010" required>
                         </label>
                         <label>
-                            Country
+                            Страна
                             <select id="shopCountrySelect" required></select>
                         </label>
                         <div class="form-actions">
-                            <button class="button primary" type="submit">Save shop</button>
-                            <button id="newShopButton" class="button secondary" type="button">New</button>
+                            <button class="button primary" type="submit">Сохранить магазин</button>
+                            <button id="newShopButton" class="button secondary" type="button">Новый</button>
                         </div>
                     </form>
                     <p id="shopMessage" class="message"></p>
                 </div>
 
                 <div class="panel">
-                    <p class="eyebrow">Boot</p>
-                    <h2>Add or update boot</h2>
+                    <p class="eyebrow">Кроссовки</p>
+                    <h2>Добавить или обновить кроссовки</h2>
                     <form id="bootForm">
                         <label>
-                            Boot for update
+                            Кроссовки для обновления
                             <select id="bootEditSelect"></select>
                         </label>
                         <label>
-                            Name
+                            Название
                             <input id="bootName" type="text" placeholder="Air Max Pulse" required>
                         </label>
                         <label>
-                            Brand
+                            Бренд
                             <input id="bootBrand" type="text" placeholder="Nike" required>
                         </label>
                         <label>
-                            Price
+                            Цена
                             <input id="bootPrice" type="number" min="1" placeholder="64990" required>
                         </label>
                         <label>
-                            Size
+                            Размер
                             <input id="bootSize" type="number" min="20" step="0.5" placeholder="42" required>
                         </label>
                         <label>
-                            Stock quantity
+                            Остаток на складе
                             <input id="bootStock" type="number" min="0" placeholder="10" required>
                         </label>
                         <label>
-                            Image URL
+                            Ссылка на фото
                             <input id="bootImage" type="url" placeholder="https://example.com/image.jpg">
                         </label>
                         <label>
-                            Description
-                            <input id="bootDescription" type="text" placeholder="Comfortable sneaker">
+                            Описание
+                            <input id="bootDescription" type="text" placeholder="Удобные кроссовки для города">
                         </label>
                         <label>
-                            Shop
+                            Магазин
                             <select id="bootShopSelect" required></select>
                         </label>
                         <div class="form-actions">
-                            <button class="button primary" type="submit">Save boot</button>
-                            <button id="newBootButton" class="button secondary" type="button">New</button>
+                            <button class="button primary" type="submit">Сохранить кроссовки</button>
+                            <button id="newBootButton" class="button secondary" type="button">Новые</button>
                         </div>
                     </form>
                     <p id="bootMessage" class="message"></p>
@@ -232,10 +232,10 @@
 
         <section class="section" id="adminLocked">
             <div class="panel">
-                <p class="eyebrow">Admin</p>
-                <h2>Admin privileges are hidden</h2>
-                <p class="meta">Sign in as YOURKICKS Admin to manage catalog, shop addresses, and countries.</p>
-                <button class="button secondary" type="button" onclick="openAccountModal()">Sign in as admin</button>
+                <p class="eyebrow">Админ</p>
+                <h2>Админ-права скрыты</h2>
+                <p class="meta">Войдите как YOURKICKS Admin, чтобы управлять каталогом, адресами магазинов и странами.</p>
+                <button class="button secondary" type="button" onclick="openAccountModal()">Войти как админ</button>
             </div>
         </section>
     </main>
@@ -244,39 +244,39 @@
         <div class="modal-panel">
             <div class="modal-header">
                 <div>
-                    <p class="eyebrow">Account</p>
-                    <h2>Sign in or register</h2>
+                    <p class="eyebrow">Аккаунт</p>
+                    <h2>Вход или регистрация</h2>
                 </div>
-                <button id="closeAccountModal" class="icon-button" type="button" aria-label="Close">x</button>
+                <button id="closeAccountModal" class="icon-button" type="button" aria-label="Закрыть">x</button>
             </div>
 
             <div class="tabs">
-                <button id="loginTab" class="tab active" type="button">Sign in</button>
-                <button id="registerTab" class="tab" type="button">Register</button>
+                <button id="loginTab" class="tab active" type="button">Вход</button>
+                <button id="registerTab" class="tab" type="button">Регистрация</button>
             </div>
 
             <form id="loginForm">
                 <label>
-                    Account
+                    Аккаунт
                     <select id="loginUserSelect" required></select>
                 </label>
-                <button class="button primary full" type="submit">Sign in</button>
+                <button class="button primary full" type="submit">Войти</button>
             </form>
 
             <form id="registerForm" class="hidden">
                 <label>
-                    Full name
-                    <input id="registerName" type="text" placeholder="New Customer" required>
+                    Полное имя
+                    <input id="registerName" type="text" placeholder="Новый клиент" required>
                 </label>
                 <label>
                     Email
                     <input id="registerEmail" type="email" placeholder="customer@example.com" required>
                 </label>
                 <label>
-                    Phone
+                    Телефон
                     <input id="registerPhone" type="text" placeholder="+77000000003" required>
                 </label>
-                <button class="button primary full" type="submit">Register and sign in</button>
+                <button class="button primary full" type="submit">Зарегистрироваться и войти</button>
             </form>
             <p id="accountMessage" class="message"></p>
         </div>
