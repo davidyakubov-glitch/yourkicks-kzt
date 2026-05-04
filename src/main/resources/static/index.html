@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOURKICKS.KZT</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-mark">YK</span>
+            <span>YOURKICKS.KZT</span>
+        </a>
+        <nav class="nav">
+            <a href="#catalog">Catalog</a>
+            <a href="#shops">Shops</a>
+            <a href="/swagger-ui.html">Swagger</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Sneaker store final project</p>
+                <h1>Find your next pair in YOURKICKS.KZT</h1>
+                <p class="lead">Browse boots, check shops by country, and create an order directly through the Spring Boot REST API.</p>
+                <div class="hero-actions">
+                    <a class="button primary" href="#catalog">View catalog</a>
+                    <a class="button secondary" href="/swagger-ui.html">Open API</a>
+                </div>
+            </div>
+            <div class="hero-panel">
+                <div class="stat">
+                    <span id="bootCount">0</span>
+                    <p>Boots</p>
+                </div>
+                <div class="stat">
+                    <span id="shopCount">0</span>
+                    <p>Shops</p>
+                </div>
+                <div class="stat">
+                    <span id="orderCount">0</span>
+                    <p>Orders</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="catalog">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Catalog</p>
+                    <h2>Available boots</h2>
+                </div>
+                <div class="filters">
+                    <input id="searchInput" type="search" placeholder="Search by name">
+                    <select id="brandFilter">
+                        <option value="">All brands</option>
+                    </select>
+                </div>
+            </div>
+            <div id="bootsGrid" class="grid"></div>
+        </section>
+
+        <section class="section split">
+            <div id="order" class="panel">
+                <p class="eyebrow">Order</p>
+                <h2>Create order</h2>
+                <form id="orderForm">
+                    <label>
+                        Customer
+                        <select id="userSelect" required></select>
+                    </label>
+                    <label>
+                        Boot
+                        <select id="bootSelect" required></select>
+                    </label>
+                    <label>
+                        Quantity
+                        <input id="quantityInput" type="number" min="1" value="1" required>
+                    </label>
+                    <label>
+                        Delivery address
+                        <input id="addressInput" type="text" value="Astana, Mangilik El 55" required>
+                    </label>
+                    <button class="button primary full" type="submit">Place order</button>
+                </form>
+                <p id="orderMessage" class="message"></p>
+            </div>
+
+            <div class="panel" id="shops">
+                <p class="eyebrow">Locations</p>
+                <h2>Shops and countries</h2>
+                <div id="shopsList" class="list"></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Orders</p>
+                    <h2>Latest orders</h2>
+                </div>
+                <button id="refreshButton" class="button secondary" type="button">Refresh</button>
+            </div>
+            <div id="ordersList" class="orders"></div>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>

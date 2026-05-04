@@ -70,6 +70,12 @@ Swagger:
 http://localhost:8080/swagger-ui.html
 ```
 
+Frontend:
+
+```text
+http://localhost:8080/
+```
+
 H2 console:
 
 ```text
@@ -190,4 +196,5 @@ Update order status:
 - Show `countries` table connected with `shops`.
 - Demonstrate CRUD for `Boot`, `Shop`, `Country`, `User`.
 - Demonstrate creating an `Order` for a `User`.
+- Show the simple frontend at `http://localhost:8080/`.
 - Show GitHub repository and participant commits.
