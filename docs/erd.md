@@ -1,81 +1,31 @@
-# Database Schema
+# Database Table Diagram
 
-## Main ERD
-
-```mermaid
-erDiagram
-    USERS ||--o{ ORDERS : "places"
-    ORDERS ||--o{ ORDER_ITEMS : "contains"
-    BOOTS ||--o{ ORDER_ITEMS : "ordered in"
-    SHOPS ||--o{ BOOTS : "sells"
-    COUNTRIES ||--o{ SHOPS : "has"
-
-    USERS {
-        long id PK
-        string full_name
-        string email UK
-        string phone
-        string role
-    }
-
-    ORDERS {
-        long id PK
-        long user_id FK
-        string status
-        decimal total_price
-        datetime created_at
-        string delivery_address
-    }
-
-    ORDER_ITEMS {
-        long id PK
-        long order_id FK
-        long boot_id FK
-        int quantity
-        decimal unit_price
-    }
-
-    BOOTS {
-        long id PK
-        long shop_id FK
-        string name
-        string brand
-        string description
-        decimal price
-        double size
-        int stock_quantity
-        string image_url
-    }
-
-    SHOPS {
-        long id PK
-        long country_id FK
-        string name
-        string city
-        string address
-        string phone
-    }
-
-    COUNTRIES {
-        long id PK
-        string name UK
-        string code UK
-    }
-```
-
-## Important Foreign Keys
+Эта диаграмма показывает таблицы как блоки с полями. Стрелки показывают, какой внешний ключ ссылается на какую таблицу.
 
 ```mermaid
-flowchart TB
-    USERS_ID[users.id] --> ORDERS_USER_ID[orders.user_id]
-    ORDERS_ID[orders.id] --> ORDER_ITEMS_ORDER_ID[order_items.order_id]
-    BOOTS_ID[boots.id] --> ORDER_ITEMS_BOOT_ID[order_items.boot_id]
-    SHOPS_ID[shops.id] --> BOOTS_SHOP_ID[boots.shop_id]
-    COUNTRIES_ID[countries.id] --> SHOPS_COUNTRY_ID[shops.country_id]
+flowchart LR
+    USERS["<b>USERS</b><br/>--------------------<br/>id PK<br/>full_name<br/>email UNIQUE<br/>phone<br/>role"]
+    ORDERS["<b>ORDERS</b><br/>--------------------<br/>id PK<br/>user_id FK<br/>status<br/>total_price<br/>created_at<br/>delivery_address"]
+    ORDER_ITEMS["<b>ORDER_ITEMS</b><br/>--------------------<br/>id PK<br/>order_id FK<br/>boot_id FK<br/>quantity<br/>unit_price"]
+    BOOTS["<b>BOOTS</b><br/>--------------------<br/>id PK<br/>shop_id FK<br/>name<br/>brand<br/>description<br/>price<br/>size<br/>stock_quantity<br/>image_url"]
+    SHOPS["<b>SHOPS</b><br/>--------------------<br/>id PK<br/>country_id FK<br/>name<br/>city<br/>address<br/>phone"]
+    COUNTRIES["<b>COUNTRIES</b><br/>--------------------<br/>id PK<br/>name UNIQUE<br/>code UNIQUE"]
+
+    USERS -- "users.id = orders.user_id" --> ORDERS
+    ORDERS -- "orders.id = order_items.order_id" --> ORDER_ITEMS
+    BOOTS -- "boots.id = order_items.boot_id" --> ORDER_ITEMS
+    SHOPS -- "shops.id = boots.shop_id" --> BOOTS
+    COUNTRIES -- "countries.id = shops.country_id" --> SHOPS
+
+    classDef table fill:#ffffff,stroke:#1f2937,stroke-width:2px,color:#111827;
+    classDef important fill:#eef6ff,stroke:#2563eb,stroke-width:2px,color:#111827;
+    class USERS,ORDERS,ORDER_ITEMS,BOOTS,SHOPS,COUNTRIES table;
+    class USERS,ORDERS,SHOPS,COUNTRIES important;
 ```
 
-## What To Explain
+## Как объяснять на защите
 
-- `orders.user_id` proves the required `users -> orders` relationship.
-- `shops.country_id` proves the required `countries -> shops` relationship.
-- `order_items` is needed because one order can contain one or many boots and each item stores `quantity` and `unit_price`.
+- `USERS -> ORDERS`: один пользователь может иметь много заказов.
+- `COUNTRIES -> SHOPS`: одна страна может иметь много магазинов.
+- `SHOPS -> BOOTS`: один магазин может продавать много кроссовок.
+- `ORDERS -> ORDER_ITEMS <- BOOTS`: заказ связан с кроссовками через промежуточную таблицу `order_items`.

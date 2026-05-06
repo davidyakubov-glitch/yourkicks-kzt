@@ -1,132 +1,52 @@
-# UML Class Diagram
+# Class And Logic Diagram
 
-## Domain Model
-
-```mermaid
-classDiagram
-    class User {
-        Long id
-        String fullName
-        String email
-        String phone
-        UserRole role
-    }
-
-    class Order {
-        Long id
-        OrderStatus status
-        BigDecimal totalPrice
-        LocalDateTime createdAt
-        String deliveryAddress
-    }
-
-    class OrderItem {
-        Long id
-        Integer quantity
-        BigDecimal unitPrice
-    }
-
-    class Boot {
-        Long id
-        String name
-        String brand
-        String description
-        BigDecimal price
-        Double size
-        Integer stockQuantity
-        String imageUrl
-    }
-
-    class Shop {
-        Long id
-        String name
-        String city
-        String address
-        String phone
-    }
-
-    class Country {
-        Long id
-        String name
-        String code
-    }
-
-    class UserRole {
-        <<enumeration>>
-        CUSTOMER
-        ADMIN
-    }
-
-    class OrderStatus {
-        <<enumeration>>
-        NEW
-        PAID
-        SHIPPED
-        COMPLETED
-        CANCELLED
-    }
-
-    User "1" --> "0..*" Order : places
-    Order "1" --> "1..*" OrderItem : contains
-    Boot "1" --> "0..*" OrderItem : selected in
-    Shop "1" --> "0..*" Boot : sells
-    Country "1" --> "0..*" Shop : has
-    User --> UserRole
-    Order --> OrderStatus
-```
-
-## Service Logic
+Эта диаграмма показывает классы проекта как таблицы и стрелками показывает, кто с кем связан.
 
 ```mermaid
-classDiagram
-    class UserController {
-        getUsers()
-        createUser()
-        updateUser()
-        deleteUser()
-    }
+flowchart LR
+    USER["<b>User</b><br/>--------------------<br/>Long id<br/>String fullName<br/>String email<br/>String phone<br/>UserRole role"]
+    ORDER["<b>Order</b><br/>--------------------<br/>Long id<br/>User user<br/>OrderStatus status<br/>BigDecimal totalPrice<br/>LocalDateTime createdAt<br/>String deliveryAddress"]
+    ORDER_ITEM["<b>OrderItem</b><br/>--------------------<br/>Long id<br/>Order order<br/>Boot boot<br/>Integer quantity<br/>BigDecimal unitPrice"]
+    BOOT["<b>Boot</b><br/>--------------------<br/>Long id<br/>Shop shop<br/>String name<br/>String brand<br/>BigDecimal price<br/>Double size<br/>Integer stockQuantity"]
+    SHOP["<b>Shop</b><br/>--------------------<br/>Long id<br/>Country country<br/>String name<br/>String city<br/>String address<br/>String phone"]
+    COUNTRY["<b>Country</b><br/>--------------------<br/>Long id<br/>String name<br/>String code"]
 
-    class OrderController {
-        getOrders()
-        createOrder()
-        updateOrderStatus()
-    }
+    USER -- "1 user -> many orders" --> ORDER
+    ORDER -- "1 order -> many items" --> ORDER_ITEM
+    BOOT -- "1 boot -> many items" --> ORDER_ITEM
+    SHOP -- "1 shop -> many boots" --> BOOT
+    COUNTRY -- "1 country -> many shops" --> SHOP
 
-    class OrderService {
-        create(OrderRequest)
-        updateStatus(id, request)
-        check stock
-        check duplicate boot order
-    }
-
-    class UserService {
-        create(UserRequest)
-        findById(id)
-    }
-
-    class BootService {
-        create(BootRequest)
-        findById(id)
-        save(Boot)
-    }
-
-    class OrderRepository {
-        findByUserId(userId)
-        existsActiveOrderForBootByAnotherUser(bootId, userId)
-        save(Order)
-    }
-
-    OrderController --> OrderService
-    OrderService --> UserService
-    OrderService --> BootService
-    OrderService --> OrderRepository
-    UserController --> UserService
+    classDef model fill:#ffffff,stroke:#111827,stroke-width:2px,color:#111827;
+    class USER,ORDER,ORDER_ITEM,BOOT,SHOP,COUNTRY model;
 ```
 
-## What To Explain
+## Controller Service Repository Logic
 
-- `User` and `Order` are connected because every order belongs to one registered user.
-- `Country` and `Shop` are connected because every shop belongs to one country.
-- `OrderItem` connects `Order` and `Boot`, because an order can contain multiple boots and each item has quantity and unit price.
-- `OrderService` contains the main business rules for creating an order.
-- REST routes are shown in Swagger: `/api/users`, `/api/orders`, `/api/boots`, `/api/shops`, and `/api/countries`.
+```mermaid
+flowchart TB
+    REQUEST["<b>HTTP REQUEST</b><br/>--------------------<br/>Frontend or Swagger<br/>JSON body<br/>URL path"]
+    CONTROLLER["<b>CONTROLLER</b><br/>--------------------<br/>Receives request<br/>Reads DTO<br/>Returns JSON"]
+    SERVICE["<b>SERVICE</b><br/>--------------------<br/>Business logic<br/>Validation checks<br/>Order rules<br/>Admin/catalog actions"]
+    REPOSITORY["<b>REPOSITORY</b><br/>--------------------<br/>JpaRepository<br/>findById<br/>save<br/>delete<br/>custom query"]
+    TABLES["<b>DATABASE TABLES</b><br/>--------------------<br/>users<br/>orders<br/>order_items<br/>boots<br/>shops<br/>countries"]
+
+    REQUEST --> CONTROLLER
+    CONTROLLER --> SERVICE
+    SERVICE --> REPOSITORY
+    REPOSITORY --> TABLES
+    TABLES --> REPOSITORY
+    REPOSITORY --> SERVICE
+    SERVICE --> CONTROLLER
+    CONTROLLER --> REQUEST
+
+    classDef layer fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#111827;
+    class REQUEST,CONTROLLER,SERVICE,REPOSITORY,TABLES layer;
+```
+
+## Как объяснять
+
+- `User` связан с `Order`, потому что заказ принадлежит зарегистрированному пользователю.
+- `Country` связан с `Shop`, потому что магазин находится в стране.
+- `OrderItem` нужен как промежуточная таблица между `Order` и `Boot`.
+- Вся логика идёт по цепочке `Controller -> Service -> Repository -> Database`.
